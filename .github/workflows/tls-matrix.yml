@@ -1,0 +1,64 @@
+name: TLS matrix
+
+on:
+  push:
+    branches: ['e2e/tls-matrix']
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Build patched pup and run SSL_CERT_FILE tests
+        run: cargo test --test custom_ca_cli
+      - name: fmt and clippy
+        if: runner.os != 'Windows'
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Build xurl with go 1.27
+        run: |
+          git clone -q --depth 1 -b build/go-1.27 https://github.com/ravi-pplx/xurl "$RUNNER_TEMP/xurl"
+          cd "$RUNNER_TEMP/xurl" && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/xurl-bin/xurl$( [ "$RUNNER_OS" = Windows ] && echo .exe )" .
+          echo "XURL_PATCHED=$RUNNER_TEMP/xurl-bin/xurl$( [ "$RUNNER_OS" = Windows ] && echo .exe )" >> "$GITHUB_ENV"
+      - name: Install mitmproxy and meta CLI
+        run: |
+          python -m pip install -q mitmproxy certifi
+          # meta-ads ships no Windows wheels; skip it there.
+          [ "$RUNNER_OS" = Windows ] && exit 0
+          python -m venv "$RUNNER_TEMP/meta"
+          if [ "$RUNNER_OS" = Windows ]; then bin="$RUNNER_TEMP/meta/Scripts"; else bin="$RUNNER_TEMP/meta/bin"; fi
+          "$bin/python" -m pip install -q meta-ads==1.2.0 facebook-business==24.0.1
+          echo "META_BIN=$bin/meta$( [ "$RUNNER_OS" = Windows ] && echo .exe )" >> "$GITHUB_ENV"
+      - name: CLI matrix through TLS-intercepting proxy
+        env:
+          PUP_PATCHED: ${{ github.workspace }}/target/debug/pup${{ runner.os == 'Windows' && '.exe' || '' }}
+          MATRIX_REPORT: ${{ runner.temp }}/report-${{ matrix.os }}.md
+        run: python e2e/tls_matrix/matrix.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-${{ matrix.os }}
+          path: ${{ runner.temp }}/report-${{ matrix.os }}.md
