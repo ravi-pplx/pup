@@ -99,7 +99,7 @@ pub async fn upload(cfg: &Config, file: &str, format: Option<&str>) -> Result<()
     // The presigned URL is signed with this exact content type baked in, so a
     // mismatched Content-Type here fails the storage provider's signature
     // check rather than the upload itself.
-    let put_result = reqwest::Client::new()
+    let put_result = crate::sdk_client::http_client()
         .put(upload_url)
         .header("Content-Type", mime_for(&img_format))
         .body(bytes)

@@ -73,7 +73,7 @@ impl DcrClient {
             api_host: crate::settings::api_host_for(site),
             auth_host: crate::settings::auth_host_for(site),
             site: site.to_string(),
-            http: reqwest::Client::builder()
+            http: crate::sdk_client::http_client_builder()
                 .timeout(std::time::Duration::from_secs(30))
                 .build()
                 .expect("failed to build HTTP client"),

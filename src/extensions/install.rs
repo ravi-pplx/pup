@@ -180,7 +180,7 @@ fn archive_platform_arch() -> &'static str {
 
 /// Build a reqwest client with a User-Agent header (required by GitHub API).
 fn github_client() -> Result<reqwest::Client> {
-    reqwest::Client::builder()
+    crate::sdk_client::http_client_builder()
         .user_agent(format!("pup/{}", version::VERSION))
         .build()
         .context("building HTTP client for GitHub API")

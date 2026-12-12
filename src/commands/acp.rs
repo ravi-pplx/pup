@@ -280,7 +280,7 @@ async fn handle_run(
         "{app_base}{}/agents/{agent_id}/messages",
         lassie::LASSIE_BASE
     );
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client
         .post(&url)
         .header("Content-Type", "application/json")
@@ -388,7 +388,7 @@ async fn handle_openai_completions(
         "{app_base}{}/agents/{agent_id}/messages",
         lassie::LASSIE_BASE
     );
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut lreq = client
         .post(&url)
         .header("Content-Type", "application/json")

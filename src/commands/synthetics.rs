@@ -75,7 +75,7 @@ pub async fn tests_run(
 
     let auth_headers = build_auth_headers(cfg)?;
     let intake_url = synthetics_intake_base_url(cfg);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
 
     let active_tunnel = if use_tunnel {
         eprintln!(

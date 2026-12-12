@@ -573,23 +573,12 @@ When opening a GitHub issue, include:
 
 Corporate environments often use TLS-inspecting proxies (MITM proxies, security
 appliances) that re-sign traffic with a custom CA certificate. pup uses
-`rustls-platform-verifier`, which delegates certificate trust to the OS:
+`rustls-platform-verifier`, which trusts the OS store (macOS Keychain, Windows
+Certificate Store, or the system bundle on Linux), plus any certificates from
+the standard `SSL_CERT_FILE` / `SSL_CERT_DIR` environment variables on every OS.
 
-**macOS / Windows** — pup reads from the system trust store (macOS Keychain,
-Windows Certificate Store) automatically. Install your corporate CA certificate
-into the system store and pup will trust it without any additional configuration.
-
-```bash
-# macOS: add the corporate CA to the login keychain
-security add-trusted-cert -d -r trustRoot -k ~/Library/Keychains/login.keychain-db /path/to/corporate-ca.pem
-```
-
-> **Note:** `SSL_CERT_FILE` is not honored on macOS or Windows. Use the system
-> trust store instead.
-
-**Linux / other Unix** — Set the standard `SSL_CERT_FILE` or `SSL_CERT_DIR`
-environment variable pointing to your CA bundle. pup's TLS stack reads these
-automatically on startup.
+Either install your corporate CA into the system store, or point
+`SSL_CERT_FILE` at a PEM file containing it:
 
 ```bash
 # Single CA bundle
@@ -598,7 +587,15 @@ SSL_CERT_FILE=/path/to/corporate-ca.pem pup logs search --query='service:api' --
 # Or export it for the session
 export SSL_CERT_FILE=/etc/ssl/certs/corporate-ca.pem
 pup <command>
+
+# macOS alternative: add the corporate CA to the login keychain
+security add-trusted-cert -d -r trustRoot -k ~/Library/Keychains/login.keychain-db /path/to/corporate-ca.pem
 ```
+
+On macOS and Windows pup trusts these certificates in addition to the OS store,
+so public endpoints keep working when the file holds only your CA. On Linux, the
+variables replace the system bundle, so include the public roots in the file
+too (for example, append your CA to `/etc/ssl/certs/ca-certificates.crt`).
 
 > **Note:** If pup still fails after configuring the CA, the proxy certificate
 > may lack a Subject Alternative Name (SAN) extension. rustls enforces stricter

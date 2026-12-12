@@ -104,7 +104,7 @@ async fn send_turn(
         body["session_id"] = serde_json::Value::String(sid.clone());
     }
 
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let req = client
         .post(&url)
         .header("Content-Type", "application/json")

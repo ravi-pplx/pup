@@ -1131,7 +1131,7 @@ fn collect_schema_refs(value: &serde_json::Value, base_url: &str, out: &mut Vec<
 /// sub-schemas added upstream are resolvable without a pup release.
 async fn fetch_all_schemas() -> anyhow::Result<std::collections::HashMap<String, serde_json::Value>>
 {
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut map = std::collections::HashMap::new();
     let mut seen = std::collections::HashSet::new();
     let mut queue: std::collections::VecDeque<(String, bool)> = V3_SCHEMA_FILES

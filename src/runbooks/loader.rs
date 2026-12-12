@@ -197,7 +197,7 @@ pub async fn import_runbook(cfg: &Config, source: &str) -> Result<()> {
     std::fs::create_dir_all(&dir)?;
 
     if source.starts_with("http://") || source.starts_with("https://") {
-        let client = reqwest::Client::new();
+        let client = crate::sdk_client::http_client();
         let body = client
             .get(source)
             .send()

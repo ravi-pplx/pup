@@ -362,7 +362,7 @@ fn prerequisite_event(
 }
 
 async fn send_intake_event(url: &str, event: &serde_json::Value) {
-    let Ok(client) = reqwest::Client::builder()
+    let Ok(client) = crate::sdk_client::http_client_builder()
         .timeout(TELEMETRY_TIMEOUT)
         .build()
     else {

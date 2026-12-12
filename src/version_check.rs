@@ -68,7 +68,7 @@ async fn check_at(
     }
 
     // Use a separate unauthenticated client: Datadog credentials never go to GitHub.
-    let client = reqwest::Client::builder()
+    let client = crate::sdk_client::http_client_builder()
         .timeout(CHECK_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(crate::useragent::get())

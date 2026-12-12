@@ -38,7 +38,7 @@ pub async fn resolve_agent_id(
     auto_create: bool,
 ) -> Result<String> {
     let url = format!("{app_base}{LASSIE_BASE}/agents?limit=1");
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let req = client
         .get(&url)
         .header("Accept", "application/json")
@@ -103,7 +103,7 @@ pub async fn create_agent(
         "description": "Auto-created by pup CLI for bits ask",
     });
 
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let req = client
         .post(&url)
         .header("Content-Type", "application/json")

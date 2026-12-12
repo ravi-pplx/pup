@@ -35,7 +35,7 @@ pub async fn ask(question: &str, out: &mut impl Write) -> Result<()> {
         }
     });
 
-    let client = reqwest::Client::builder()
+    let client = crate::sdk_client::http_client_builder()
         .timeout(std::time::Duration::from_secs(120))
         .connect_timeout(std::time::Duration::from_secs(10))
         .build()

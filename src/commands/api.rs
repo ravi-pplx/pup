@@ -164,7 +164,7 @@ pub async fn run(
         None
     };
 
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let method_val = reqwest::Method::from_bytes(method_upper.as_bytes())
         .map_err(|_| anyhow::anyhow!("unsupported HTTP method: {method}"))?;
     let mut req = client.request(method_val, &url);

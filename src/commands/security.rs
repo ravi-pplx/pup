@@ -39,7 +39,7 @@ const SCHEMA_SECTION_MARKER: &str = "## Schema Reference";
 /// Fetch the raw "## Schema Reference" section of the security findings
 /// schema page from Datadog docs, template directives ({% ... %}) intact.
 async fn fetch_schema_section() -> Result<String> {
-    let resp = reqwest::Client::new()
+    let resp = crate::sdk_client::http_client()
         .get(SCHEMA_URL)
         .header("User-Agent", crate::useragent::get())
         .send()

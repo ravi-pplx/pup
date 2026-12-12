@@ -42,7 +42,7 @@ async fn send(
     body: Option<serde_json::Value>,
 ) -> Result<serde_json::Value> {
     let url = format!("{}{}", base_url(cfg), path);
-    let mut req = reqwest::Client::new().request(method.clone(), &url);
+    let mut req = crate::sdk_client::http_client().request(method.clone(), &url);
     if !query.is_empty() {
         req = req.query(query);
     }

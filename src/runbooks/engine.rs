@@ -584,7 +584,7 @@ async fn execute_http(cfg: &Config, step: &Step, vars: &HashMap<String, String>)
         // External URL — plain reqwest, no DD auth.
         let m = reqwest::Method::from_bytes(method.as_bytes())
             .map_err(|_| anyhow::anyhow!("unsupported HTTP method: {method}"))?;
-        let mut req = reqwest::Client::new()
+        let mut req = crate::sdk_client::http_client()
             .request(m, &rendered_url)
             .header("Accept", accept);
         for (k, v) in &header_refs {

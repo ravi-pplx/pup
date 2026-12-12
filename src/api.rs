@@ -11,7 +11,7 @@ use anyhow::{bail, Result};
 /// Perform a GET request to a Datadog API endpoint.
 pub async fn get(cfg: &Config, path: &str, query: &[(&str, String)]) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.get(&url);
     req = apply_auth(req, cfg)?;
     if !query.is_empty() {
@@ -23,7 +23,7 @@ pub async fn get(cfg: &Config, path: &str, query: &[(&str, String)]) -> Result<s
 /// Perform a POST request with a JSON body.
 pub async fn post(cfg: &Config, path: &str, body: &serde_json::Value) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.post(&url);
     req = apply_auth(req, cfg)?;
     req = req.json(body);
@@ -33,7 +33,7 @@ pub async fn post(cfg: &Config, path: &str, body: &serde_json::Value) -> Result<
 /// Perform a PUT request with a JSON body.
 pub async fn put(cfg: &Config, path: &str, body: &serde_json::Value) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.put(&url);
     req = apply_auth(req, cfg)?;
     req = req.json(body);
@@ -47,7 +47,7 @@ pub async fn patch(
     body: &serde_json::Value,
 ) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.patch(&url);
     req = apply_auth(req, cfg)?;
     req = req.json(body);
@@ -57,7 +57,7 @@ pub async fn patch(
 /// Perform a DELETE request.
 pub async fn delete(cfg: &Config, path: &str) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.delete(&url);
     req = apply_auth(req, cfg)?;
     send(req).await
@@ -71,7 +71,7 @@ pub async fn delete_with_body(
     body: &serde_json::Value,
 ) -> Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.delete(&url);
     req = apply_auth(req, cfg)?;
     req = req.json(body);

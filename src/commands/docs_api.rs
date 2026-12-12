@@ -51,7 +51,7 @@ pub async fn run(
 #[cfg(not(target_arch = "wasm32"))]
 fn client_for(origin: &Url) -> Result<Client> {
     let origin = origin.clone();
-    Client::builder()
+    crate::sdk_client::http_client_builder()
         .user_agent(crate::useragent::get())
         .timeout(std::time::Duration::from_secs(30))
         .connect_timeout(std::time::Duration::from_secs(10))

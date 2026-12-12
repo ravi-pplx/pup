@@ -139,6 +139,49 @@ pub fn make_dd_config(cfg: &Config) -> datadog_api_client::datadog::Configuratio
     dd_cfg
 }
 
+/// Returns a `reqwest::ClientBuilder` that trusts the OS store plus any roots
+/// from `SSL_CERT_FILE` / `SSL_CERT_DIR`. Every pup HTTP client starts here.
+///
+/// On macOS and Windows the platform verifier ignores those variables, so a
+/// TLS-inspecting proxy whose CA is only in `SSL_CERT_FILE` would be rejected.
+pub fn http_client_builder() -> reqwest::ClientBuilder {
+    let builder = reqwest::Client::builder();
+    #[cfg(not(target_arch = "wasm32"))]
+    let builder = builder.tls_certs_merge(env_root_certs().iter().cloned());
+    builder
+}
+
+/// `http_client_builder()` with default settings.
+pub fn http_client() -> reqwest::Client {
+    http_client_builder()
+        .build()
+        .expect("failed to build HTTP client (check SSL_CERT_FILE / SSL_CERT_DIR)")
+}
+
+/// Roots from `SSL_CERT_FILE` / `SSL_CERT_DIR`, read once per process.
+#[cfg(not(target_arch = "wasm32"))]
+fn env_root_certs() -> &'static [reqwest::Certificate] {
+    static CERTS: std::sync::OnceLock<Vec<reqwest::Certificate>> = std::sync::OnceLock::new();
+    CERTS.get_or_init(load_env_root_certs)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_env_root_certs() -> Vec<reqwest::Certificate> {
+    if std::env::var_os("SSL_CERT_FILE").is_none() && std::env::var_os("SSL_CERT_DIR").is_none() {
+        return Vec::new();
+    }
+    // With either variable set, this reads only those locations, on every OS.
+    let result = rustls_native_certs::load_native_certs();
+    for err in &result.errors {
+        eprintln!("warning: could not load CA certificates: {err}");
+    }
+    result
+        .certs
+        .iter()
+        .filter_map(|der| reqwest::Certificate::from_der(der).ok())
+        .collect()
+}
+
 /// Builds a reqwest middleware client for SDK API calls. Always installs
 /// `UserAgentMiddleware` so requests carry pup's branded `User-Agent`
 /// instead of the SDK's `datadog-api-client-rust/...` default. When
@@ -151,10 +194,7 @@ pub fn make_dd_config(cfg: &Config) -> datadog_api_client::datadog::Configuratio
 pub fn make_dd_client(cfg: &Config, send_bearer: bool) -> Option<ClientWithMiddleware> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let reqwest_client = reqwest_middleware::reqwest::Client::builder()
-            .build()
-            .expect("failed to build reqwest client");
-        let mut builder = ClientBuilder::new(reqwest_client)
+        let mut builder = ClientBuilder::new(http_client())
             .with(UserAgentMiddleware)
             .with(RateLimitCaptureMiddleware);
         if send_bearer {

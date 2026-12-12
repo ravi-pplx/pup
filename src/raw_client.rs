@@ -214,7 +214,7 @@ pub async fn raw_request(
         content_type,
         accept,
         extra_headers,
-        reqwest::Client::new(),
+        crate::sdk_client::http_client(),
     )
     .await
 }
@@ -241,7 +241,7 @@ pub async fn raw_request_no_redirect(
     extra_headers: &[(&str, &str)],
 ) -> anyhow::Result<HttpResponse> {
     ensure_no_redirect_support()?;
-    let builder = reqwest::Client::builder();
+    let builder = crate::sdk_client::http_client_builder();
     #[cfg(not(target_arch = "wasm32"))]
     let builder = builder.redirect(reqwest::redirect::Policy::none());
     raw_request_with_client(
@@ -334,7 +334,7 @@ pub async fn raw_get(
     query: &[(&str, &str)],
 ) -> anyhow::Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.get(&url);
 
     req = apply_auth(req, cfg, "GET", path)?;
@@ -367,7 +367,7 @@ pub async fn raw_patch(
     body: serde_json::Value,
 ) -> anyhow::Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.patch(&url);
 
     req = apply_auth(req, cfg, "PATCH", path)?;
@@ -430,7 +430,7 @@ async fn raw_post_impl(
     ua: String,
     extra_headers: &[(&str, &str)],
 ) -> anyhow::Result<serde_json::Value> {
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.post(url);
 
     req = apply_auth(req, cfg, "POST", path)?;
@@ -533,7 +533,7 @@ pub async fn raw_post_jsonapi(
     let envelope = serde_json::json!({
         "data": { "type": resource_type, "attributes": attributes },
     });
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.post(&url);
     req = apply_auth(req, cfg, "POST", path)?;
     let resp = req
@@ -557,7 +557,7 @@ pub async fn raw_put(
     body: serde_json::Value,
 ) -> anyhow::Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let req = client.put(&url);
     let req = apply_auth(req, cfg, "PUT", path)?;
     let resp = req
@@ -586,7 +586,7 @@ pub async fn raw_post_lenient(
     body: serde_json::Value,
 ) -> anyhow::Result<serde_json::Value> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let req = client.post(&url);
     let req = apply_auth(req, cfg, "POST", path)?;
 
@@ -604,7 +604,7 @@ pub async fn raw_post_lenient(
 /// Used for endpoints not covered by the typed DD API client.
 pub async fn raw_delete(cfg: &Config, path: &str) -> anyhow::Result<()> {
     let url = format!("{}{}", cfg.api_base_url(), path);
-    let client = reqwest::Client::new();
+    let client = crate::sdk_client::http_client();
     let mut req = client.delete(&url);
 
     req = apply_auth(req, cfg, "DELETE", path)?;
